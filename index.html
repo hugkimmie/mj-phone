@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>梦角小手机</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--line:#eee;--text:#111;--sub:#888;--me-bubble:#111;--ta-bubble:#fff;--me-text:#fff;--ta-text:#111;--chat-bg:#fafafa;--bubble-radius:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow:hidden}
+#app{height:100dvh;height:100vh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.page{display:none;flex:1;overflow-y:auto;padding:14px 14px 90px;-webkit-overflow-scrolling:touch}
+.page.active{display:block}
+#page-chat.active{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.avatar{width:64px;height:64px;border-radius:50%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;flex-shrink:0;border:1px solid #eee}
+.avatar.sm{width:36px;height:36px;font-size:13px}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.btn{border:none;background:#111;color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:500}
+.btn.light{background:#f0f0f0;color:#111}
+.home-card{border-radius:24px;padding:22px 16px;margin-bottom:12px;border:1px solid #eee;background:#fff}
+.home-avatars{display:flex;align-items:center;justify-content:center;gap:28px;margin-bottom:10px}
+.home-pill{font-size:12px;color:#555;border:1px solid #e5e5e5;border-radius:999px;padding:2px 10px;margin-top:6px;background:#fff}
+.avatar-col{display:flex;flex-direction:column;align-items:center}
+.home-divider{height:1px;background:#f2f2f2;margin:10px 10px 0}
+.grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px;margin-top:6px}
+.grid8-item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#333;position:relative}
+.grid8-box{width:56px;height:56px;border:1px solid #eee;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative}
+.badge{position:absolute;top:-4px;right:-4px;background:#fff;border:1px solid #eee;border-radius:999px;font-size:10px;padding:1px 5px;color:#333}
+.dots{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.dot{width:6px;height:6px;border-radius:999px;background:#ddd}
+.dot.active{width:18px;background:#111}
+.bottom-pill{display:flex;justify-content:space-around;align-items:center;margin:0 12px 10px;padding:10px 0;border:1px solid #eee;border-radius:22px;background:#fff;flex-shrink:0}
+.bottom-pill button{border:none;background:none;font-size:18px;color:#333}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);flex-shrink:0}
+.topbar .title{font-weight:600;font-size:16px}
+.topbar .back{border:none;background:#f5f5f5;border-radius:50%;width:34px;height:34px;font-size:18px}
+#chatList{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;background:var(--chat-bg);background-size:cover;background-position:center}
+.msg{display:flex;gap:8px;max-width:88%;align-items:flex-start}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg .meta{font-size:11px;color:#999;margin-bottom:3px}
+.msg-wrap{display:flex;flex-direction:column;align-items:flex-start}
+.msg.me .msg-wrap{align-items:flex-end}
+.bubble{padding:9px 13px;border-radius:var(--bubble-radius);font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;position:relative}
+.msg.other .bubble{background:var(--ta-bubble);color:var(--ta-text);border:1px solid #eee}
+.msg.me .bubble{background:var(--me-bubble);color:var(--me-text)}
+.tip{align-self:center;background:#ededed;color:#555;font-size:12px;padding:5px 12px;border-radius:999px;text-align:center;max-width:90%}
+.typing-tip{align-self:flex-start;color:#888;font-size:13px;padding:4px 8px}
+.inputbar{display:flex;gap:8px;padding:9px 12px;padding-bottom:calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);flex-shrink:0;align-items:center}
+.inputbar input{flex:1;height:40px;border:1px solid #e5e5e5;border-radius:999px;padding:0 14px;font-size:15px;outline:none;background:#fafafa}
+.circle-btn{width:36px;height:36px;border-radius:50%;border:1px solid #e5e5e5;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.bottomnav{display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);flex-shrink:0}
+.bottomnav button{border:none;background:none;font-size:12px;color:#888;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bottomnav button.active{color:#111;font-weight:600}
+.setting-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f2f2f2;font-size:14px;gap:10px}
+.setting-item:last-child{border-bottom:none}
+.setting-item input[type=number],.setting-item input[type=text]{width:84px;text-align:center;border:1px solid #ddd;border-radius:8px;padding:5px 6px;font-size:13px}
+.stepper{display:flex;align-items:center;gap:6px}
+.step-btn{width:26px;height:26px;border:none;border-radius:7px;background:#f2f2f2;font-size:15px;line-height:1}
+.setting-item input[type=color]{width:40px;height:26px;border:1px solid #ddd;border-radius:6px;padding:0;background:none}
+.tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+.tabs button{border:none;background:#f2f2f2;border-radius:10px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.tabs button.active{background:#111;color:#fff}
+textarea{width:100%;min-height:80px;border:1px solid #ddd;border-radius:10px;padding:8px;font-size:13px}
+.moment{background:#fff;border:1px solid #eee;border-radius:16px;padding:12px;margin-bottom:10px}
+.moment .who{font-weight:600;font-size:14px;margin-bottom:6px}
+.moment .time{font-size:11px;color:#999;margin-top:6px}
+.switch{position:relative;width:44px;height:24px;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#ddd;border-radius:999px;transition:.2s}
+.slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:#111}
+.switch input:checked + .slider:before{transform:translateX(20px)}
+.call-modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:999;padding:18px}
+.call-modal.show{display:flex}
+.call-card{background:#fff;width:100%;max-width:340px;border-radius:28px;padding:22px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.call-avatar{width:96px;height:96px;border-radius:50%;background:#f2f2f2;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.call-name{font-size:20px;font-weight:700}
+.call-status{font-size:13px;color:#888;margin-top:4px}
+.call-timer{font-size:30px;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.call-count{font-size:12px;color:#d9534f}
+.call-actions{display:flex;justify-content:center;gap:28px;margin-top:22px}
+.call-btn{width:64px;height:64px;border-radius:50%;border:none;color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.call-btn.reject{background:#f05a5a}
+.call-btn.accept{background:#52c41a}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 主页 -->
+  <div class="page active" id="page-home">
+    <div class="card home-card">
+      <div class="home-avatars">
+        <div class="avatar-col"><div class="avatar" id="homeTaAvatar">TA</div><div class="home-pill">TA</div></div>
+        <span style="font-size:20px;color:#111">♡</span>
+        <div class="avatar-col"><div class="avatar" id="homeMeAvatar">我</div><div class="home-pill">我</div></div>
+      </div>
+      <div class="home-divider"></div>
+    </div>
+    <div class="row" style="gap:12px">
+      <div class="card" style="flex:1;border-radius:20px"><div style="font-size:12px;color:#888">今日情话</div><div style="font-weight:700;margin-top:6px">我舍不得你</div></div>
+      <div class="card" style="flex:1;border-radius:20px"><div style="font-size:12px;color:#888">已摸鱼</div><div style="font-weight:700;margin-top:6px"><span id="fishDays">0</span> 天</div></div>
+    </div>
+    <div class="card row between" style="border-radius:20px">
+      <div class="row"><div style="width:34px;height:34px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center">♥</div><span style="font-size:13px">和 TA 一起摸鱼 · 今天也要甜甜的</span></div>
+      <button class="btn" id="checkInBtn">打卡</button>
+    </div>
+    <div class="grid8">
+      <div class="grid8-item" data-go="chat"><div class="grid8-box">💬<span class="badge">2</span></div>聊天</div>
+      <div class="grid8-item" data-go="home"><div class="grid8-box">🏠</div>主页</div>
+      <div class="grid8-item" data-go="mail"><div class="grid8-box">✉️<span class="badge">2</span></div>信箱</div>
+      <div class="grid8-item" data-go="moments"><div class="grid8-box">⋯<span class="badge">1</span></div>朋友圈</div>
+      <div class="grid8-item" data-go="settings"><div class="grid8-box">📅</div>日历</div>
+      <div class="grid8-item" data-go="settings"><div class="grid8-box">♡</div>纪念</div>
+      <div class="grid8-item" data-go="settings"><div class="grid8-box">✦</div>占卜</div>
+      <div class="grid8-item" data-go="settings"><div class="grid8-box">🔖</div>收藏</div>
+    </div>
+    <div class="dots"><span class="dot active"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="bottom-pill"><button data-go="home">▯</button><button data-go="settings">☰</button><button data-go="settings">☼</button></div>
+  </div>
+
+  <!-- 聊天 -->
+  <div class="page" id="page-chat">
+    <div class="topbar">
+      <button class="back" id="chatBack">‹</button>
+      <div class="avatar sm" id="chatAvatar">TA</div>
+      <div class="title" id="chatTitle">默认</div>
+      <button class="back" style="margin-left:auto" id="chatSettingsBtn">⋯</button>
+    </div>
+    <div id="chatList"></div>
+    <div class="inputbar">
+      <button class="circle-btn" id="emojiBtn">⋯</button>
+      <button class="circle-btn" id="faceBtn">☺</button>
+      <input id="chatInput" placeholder="说点什么..." autocomplete="off">
+      <button class="circle-btn" id="imgBtn">🖼</button>
+      <button class="btn" id="chatSend">发送</button>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div class="page" id="page-settings">
+    <div class="topbar" style="margin:-14px -14px 12px"><button class="back" id="settingsBack">‹</button><div class="title">聊天设置</div></div>
+    <div class="tabs">
+      <button class="active" data-tab="beauty">美化</button>
+      <button data-tab="func">聊天</button>
+      <button data-tab="mail">信箱</button>
+      <button data-tab="moments">朋友圈</button>
+      <button data-tab="call">通话</button>
+      <button data-tab="data">数据</button>
+    </div>
+
+    <div class="tab-content" id="tab-beauty">
+      <div class="card">
+        <div class="setting-item"><span>联系人昵称</span><input type="text" id="setTaName" placeholder="默认"></div>
+        <div class="setting-item"><span>我的昵称</span><input type="text" id="setMeName" placeholder="我"></div>
+        <div class="setting-item"><span>我的气泡颜色</span><input type="color" id="setMeColor" value="#111111"></div>
+        <div class="setting-item"><span>联系人气泡颜色</span><input type="color" id="setTaColor" value="#ffffff"></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:8px">聊天背景</div>
+        <div class="setting-item"><span>上传背景图</span><input type="file" id="bgFile" accept="image/*"></div>
+        <div class="setting-item"><span>移除背景</span><button class="btn light" id="clearBg">清除</button></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:8px">自定义气泡 CSS</div>
+        <textarea id="customCss"></textarea>
+        <button class="btn light" id="saveCss" style="margin-top:8px">保存 CSS</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-func" style="display:none">
+      <div class="card">
+        <div style="font-size:13px;color:#888;margin-bottom:8px">每行一张字卡</div>
+        <textarea id="cardsInput"></textarea>
+        <button class="btn light" id="saveCardsBtn" style="margin-top:8px">保存字卡</button>
+      </div>
+      <div class="card">
+        <div class="setting-item"><span>回复速度最短(秒)</span><div class="stepper"><button class="step-btn" data-step="replyMin" data-d="-1">-</button><input type="number" id="replyMin" value="1"><button class="step-btn" data-step="replyMin" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>回复速度最长(秒)</span><div class="stepper"><button class="step-btn" data-step="replyMax" data-d="-1">-</button><input type="number" id="replyMax" value="40"><button class="step-btn" data-step="replyMax" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>回复条数最少</span><div class="stepper"><button class="step-btn" data-step="replyCountMin" data-d="-1">-</button><input type="number" id="replyCountMin" value="1"><button class="step-btn" data-step="replyCountMin" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>回复条数最多</span><div class="stepper"><button class="step-btn" data-step="replyCountMax" data-d="-1">-</button><input type="number" id="replyCountMax" value="2"><button class="step-btn" data-step="replyCountMax" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>已读不回概率(%)</span><div class="stepper"><button class="step-btn" data-step="readIgnore" data-d="-1">-</button><input type="number" id="readIgnore" value="20"><button class="step-btn" data-step="readIgnore" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>拍一拍概率(%)</span><div class="stepper"><button class="step-btn" data-step="patProb" data-d="-1">-</button><input type="number" id="patProb" value="5"><button class="step-btn" data-step="patProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>emoji 概率(%)</span><div class="stepper"><button class="step-btn" data-step="emojiProb" data-d="-1">-</button><input type="number" id="emojiProb" value="5"><button class="step-btn" data-step="emojiProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>语音概率(%)</span><div class="stepper"><button class="step-btn" data-step="voiceProb" data-d="-1">-</button><input type="number" id="voiceProb" value="10"><button class="step-btn" data-step="voiceProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>颜文字概率(%)</span><div class="stepper"><button class="step-btn" data-step="kaomojiProb" data-d="-1">-</button><input type="number" id="kaomojiProb" value="5"><button class="step-btn" data-step="kaomojiProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>引用概率(%)</span><div class="stepper"><button class="step-btn" data-step="quoteProb" data-d="-1">-</button><input type="number" id="quoteProb" value="30"><button class="step-btn" data-step="quoteProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>撤回后补发消息</span><label class="switch"><input type="checkbox" id="recallSendAfter" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>撤回概率(%)</span><div class="stepper"><button class="step-btn" data-step="recallProb" data-d="-1">-</button><input type="number" id="recallProb" value="25"><button class="step-btn" data-step="recallProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>撤回补发概率(%)</span><div class="stepper"><button class="step-btn" data-step="recallSendProb" data-d="-1">-</button><input type="number" id="recallSendProb" value="35"><button class="step-btn" data-step="recallSendProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>主动发送</span><label class="switch"><input type="checkbox" id="autoSend" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>主动发送概率(%)</span><div class="stepper"><button class="step-btn" data-step="autoSendProb" data-d="-1">-</button><input type="number" id="autoSendProb" value="30"><button class="step-btn" data-step="autoSendProb" data-d="1">+</button></div></div>
+        <button class="btn light" id="saveFuncBtn" style="margin-top:8px">保存聊天设置</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-mail" style="display:none">
+      <div class="card">
+        <div class="setting-item"><span>最少字卡条数</span><div class="stepper"><button class="step-btn" data-step="mailMinCards" data-d="-1">-</button><input type="number" id="mailMinCards" value="20"><button class="step-btn" data-step="mailMinCards" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>最多字卡条数</span><div class="stepper"><button class="step-btn" data-step="mailMaxCards" data-d="-1">-</button><input type="number" id="mailMaxCards" value="50"><button class="step-btn" data-step="mailMaxCards" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>联系人主动写信</span><label class="switch"><input type="checkbox" id="taAutoMail" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>每天最多写信(封)</span><div class="stepper"><button class="step-btn" data-step="mailDailyMax" data-d="-1">-</button><input type="number" id="mailDailyMax" value="3"><button class="step-btn" data-step="mailDailyMax" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>主动写信概率(%)</span><div class="stepper"><button class="step-btn" data-step="mailAutoProb" data-d="-1">-</button><input type="number" id="mailAutoProb" value="30"><button class="step-btn" data-step="mailAutoProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>回信概率(%)</span><div class="stepper"><button class="step-btn" data-step="replyMailProb" data-d="-1">-</button><input type="number" id="replyMailProb" value="80"><button class="step-btn" data-step="replyMailProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>来信使用颜文字</span><label class="switch"><input type="checkbox" id="mailKaomoji" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>来信使用 emoji</span><label class="switch"><input type="checkbox" id="mailEmoji" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>来信使用表情包</span><label class="switch"><input type="checkbox" id="mailSticker" checked><span class="slider"></span></label></div>
+        <button class="btn light" id="saveMailBtn" style="margin-top:8px">保存信箱设置</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-moments" style="display:none">
+      <div class="card">
+        <div class="setting-item"><span>使用颜文字</span><label class="switch"><input type="checkbox" id="momKaomoji" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>使用 emoji</span><label class="switch"><input type="checkbox" id="momEmoji" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>使用表情包</span><label class="switch"><input type="checkbox" id="momSticker" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>使用图片</span><label class="switch"><input type="checkbox" id="momImage" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>点赞概率(%)</span><div class="stepper"><button class="step-btn" data-step="likeProb" data-d="-1">-</button><input type="number" id="likeProb" value="60"><button class="step-btn" data-step="likeProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>首次评论概率(%)</span><div class="stepper"><button class="step-btn" data-step="commentProb" data-d="-1">-</button><input type="number" id="commentProb" value="70"><button class="step-btn" data-step="commentProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>联系人主动发朋友圈</span><label class="switch"><input type="checkbox" id="taAutoMoment" checked><span class="slider"></span></label></div>
+        <div class="setting-item"><span>主动发朋友圈概率(%)</span><div class="stepper"><button class="step-btn" data-step="taMomentProb" data-d="-1">-</button><input type="number" id="taMomentProb" value="40"><button class="step-btn" data-step="taMomentProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>每天最多发布(条)</span><div class="stepper"><button class="step-btn" data-step="taMomentDaily" data-d="-1">-</button><input type="number" id="taMomentDaily" value="5"><button class="step-btn" data-step="taMomentDaily" data-d="1">+</button></div></div>
+        <button class="btn light" id="saveMomentBtn" style="margin-top:8px">保存朋友圈设置</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-call" style="display:none">
+      <div class="card">
+        <div class="setting-item"><span>来电概率(%)</span><div class="stepper"><button class="step-btn" data-step="callInProb" data-d="-1">-</button><input type="number" id="callInProb" value="15"><button class="step-btn" data-step="callInProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>接听概率(%)</span><div class="stepper"><button class="step-btn" data-step="callAcceptProb" data-d="-1">-</button><input type="number" id="callAcceptProb" value="70"><button class="step-btn" data-step="callAcceptProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>忙线概率(%)</span><div class="stepper"><button class="step-btn" data-step="callBusyProb" data-d="-1">-</button><input type="number" id="callBusyProb" value="15"><button class="step-btn" data-step="callBusyProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>拒接概率(%)</span><div class="stepper"><button class="step-btn" data-step="callRejectProb" data-d="-1">-</button><input type="number" id="callRejectProb" value="15"><button class="step-btn" data-step="callRejectProb" data-d="1">+</button></div></div>
+        <div class="setting-item"><span>通话中挂断(%)</span><div class="stepper"><button class="step-btn" data-step="callHangupProb" data-d="-1">-</button><input type="number" id="callHangupProb" value="2"><button class="step-btn" data-step="callHangupProb" data-d="1">+</button></div></div>
+        <button class="btn light" id="saveCallBtn" style="margin-top:8px">保存通话设置</button>
+        <button class="btn" id="testCallBtn" style="margin-top:8px;width:100%">模拟对方来电</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-data" style="display:none">
+      <div class="card">
+        <button class="btn light" id="exportBtn" style="width:100%;margin-bottom:8px">导出全部数据</button>
+        <button class="btn light" id="importBtn" style="width:100%;margin-bottom:8px">导入数据</button>
+        <input type="file" id="fileInput" accept="application/json" style="display:none">
+        <button class="btn light" id="clearChatBtn" style="width:100%">清空聊天</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 朋友圈 -->
+  <div class="page" id="page-moments">
+    <div class="topbar" style="margin:-14px -14px 12px"><button class="back" id="momentsBack">‹</button><div class="title">朋友圈</div></div>
+    <div class="card"><textarea id="momentInput" placeholder="发一条动态..."></textarea><button class="btn" id="postMoment" style="margin-top:8px">发布</button></div>
+    <div id="momentList"></div>
+  </div>
+
+  <!-- 信箱 -->
+  <div class="page" id="page-mail">
+    <div class="topbar" style="margin:-14px -14px 12px"><button class="back" id="mailBack">‹</button><div class="title">信箱</div></div>
+    <div class="card"><textarea id="mailInput" placeholder="写一封信给 TA..."></textarea><button class="btn" id="sendMail" style="margin-top:8px">寄出</button></div>
+    <div id="mailList"></div>
+  </div>
+
+  <!-- 来电弹窗 -->
+  <div class="call-modal" id="callModal">
+    <div class="call-card">
+      <div class="call-avatar" id="callAvatar">👤</div>
+      <div class="call-name" id="callName">默认</div>
+      <div class="call-status" id="callStatus">对方来电...</div>
+      <div class="call-timer" id="callTimer">00:00</div>
+      <div class="call-count" id="callCount">26 秒后未接听</div>
+      <div class="call-actions">
+        <button class="call-btn reject" id="callReject">拒绝</button>
+        <button class="call-btn accept" id="callAccept">接听</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const KEY='dream_phone_v3';
+  const defaults={
+    taName:'默认',meName:'我',meColor:'#111111',taColor:'#ffffff',
+    chatBg:'',customCss:'',
+    cards:['在吗？','记得吃饭。','分享一首歌给你。','我在。','想你了。','路上注意安全。'],
+    messages:[],moments:[],mails:[],fishDays:0,
+    replyMin:1,replyMax:40,replyCountMin:1,replyCountMax:2,readIgnore:20,
+    patProb:5,emojiProb:5,voiceProb:10,kaomojiProb:5,quoteProb:30,
+    recallSendAfter:true,recallProb:25,recallSendProb:35,
+    autoSend:true,autoSendProb:30,autoMin:5,autoMax:10,autoCountMin:1,autoCountMax:2,
+    mailMinCards:20,mailMaxCards:50,taAutoMail:true,mailDailyMax:3,mailAutoProb:30,replyMailProb:80,
+    mailKaomoji:true,mailEmoji:true,mailSticker:true,
+    momKaomoji:true,momEmoji:true,momSticker:true,momImage:true,
+    likeProb:60,commentProb:70,taAutoMoment:true,taMomentProb:40,taMomentDaily:5,
+    callInProb:15,callAcceptProb:70,callBusyProb:15,callRejectProb:15,callHangupProb:2
+  };
+  let state=JSON.parse(localStorage.getItem(KEY)||'null')||JSON.parse(JSON.stringify(defaults));
+  state=Object.assign(JSON.parse(JSON.stringify(defaults)),state);
+  const $=id=>document.getElementById(id);
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+  const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function applyTheme(){
+    $('chatList').style.backgroundImage=state.chatBg?`url(${state.chatBg})`:'none';
+    let st=$('custom-bubble-style');
+    if(!st){st=document.createElement('style');st.id='custom-bubble-style';document.head.appendChild(st);}
+    st.textContent=`.msg.me .bubble{background:${state.meColor};color:${state.meColor==='#ffffff'?'#111':'#fff'};}.msg.other .bubble{background:${state.taColor};color:${state.taColor==='#111111'?'#fff':'#111'};${state.customCss||''}`;
+  }
+
+  function showPage(name){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const p=$('page-'+name);
+    if(p) p.classList.add('active');
+    if(name==='chat') renderChat();
+    if(name==='moments') renderMoments();
+    if(name==='mail') renderMails();
+    if(name==='settings') fillSettings();
+    applyTheme();
+  }
+
+  function renderHome(){
+    $('homeTaAvatar').textContent=(state.taName||'TA').slice(0,1);
+    $('homeMeAvatar').textContent=(state.meName||'我').slice(0,1);
+    $('fishDays').textContent=state.fishDays||0;
+  }
+
+  let typingTimer=null;
+  function showTyping(on){
+    let el=$('typingTip');
+    if(on){
+      if(!el){el=document.createElement('div');el.id='typingTip';el.className='typing-tip';el.textContent='对方正在输入...';$('chatList').appendChild(el);$('chatList').scrollTop=$('chatList').scrollHeight;}
+    }else if(el){el.remove();}
+  }
+
+  function renderChat(){
+    $('chatTitle').textContent=state.taName||'默认';
+    $('chatAvatar').textContent=(state.taName||'TA').slice(0,1);
+    const list=$('chatList');list.innerHTML='';
+    state.messages.forEach(m=>{
+      if(m.type==='tip'){
+        const t=document.createElement('div');t.className='tip';t.textContent=m.text;list.appendChild(t);return;
+      }
+      const row=document.createElement('div');row.className='msg '+(m.from==='me'?'me':'other');
+      const av=document.createElement('div');av.className='avatar sm';av.textContent=m.from==='me'?(state.meName||'我').slice(0,1):(state.taName||'TA').slice(0,1);
+      const wrap=document.createElement('div');wrap.className='msg-wrap';
+      const meta=document.createElement('div');meta.className='meta';meta.textContent=m.from==='me'?(state.meName||'我'):(state.taName||'TA');
+      const b=document.createElement('div');b.className='bubble';b.textContent=m.text;
+      wrap.appendChild(meta);wrap.appendChild(b);row.appendChild(av);row.appendChild(wrap);list.appendChild(row);
+    });
+    list.scrollTop=list.scrollHeight;
+    applyTheme();
+  }
+
+  function addMsg(from,text){
+    state.messages.push({from,text,ts:Date.now()});
+    if(state.messages.length>500) state.messages=state.messages.slice(-500);
+    save();renderChat();
+  }
+
+  function reply(){
+    if(Math.random()*100 < (state.readIgnore||0)){addMsg('tip','对方已读不回');return;}
+    showTyping(true);
+    const delay=rnd(state.replyMin||1,state.replyMax||3)*1000;
+    setTimeout(()=>{
+      showTyping(false);
+      const c=state.cards.length?state.cards[rnd(0,state.cards.length-1)]:'……';
+      addMsg('other',c);
+    },delay);
+  }
+
+  function sendChat(){
+    const inp=$('chatInput');const t=inp.value.trim();if(!t)return;
+    inp.value='';addMsg('me',t);reply();
+  }
+  function fillSettings(){
+    $('setTaName').value=state.taName||'';
+    $('setMeName').value=state.meName||'';
+    $('setMeColor').value=state.meColor||'#111111';
+    $('setTaColor').value=state.taColor||'#ffffff';
+    $('cardsInput').value=(state.cards||[]).join('\n');
+    $('customCss').value=state.customCss||'';
+  }
+
+  function renderMoments(){
+    const box=$('momentList');box.innerHTML='';
+    (state.moments||[]).slice().reverse().forEach(m=>{
+      const d=document.createElement('div');d.className='moment';
+      d.innerHTML='<div class="who">'+esc(state.meName||'我')+'</div><div>'+esc(m.text).replace(/\n/g,'<br>')+'</div><div class="time">'+new Date(m.ts).toLocaleString()+'</div>';
+      box.appendChild(d);
+    });
+  }
+
+  function renderMails(){
+    const box=$('mailList');box.innerHTML='';
+    (state.mails||[]).slice().reverse().forEach(m=>{
+      const d=document.createElement('div');d.className='moment';
+      d.innerHTML='<div class="who">写给 '+esc(state.taName||'TA')+'</div><div>'+esc(m.text).replace(/\n/g,'<br>')+'</div><div class="time">'+new Date(m.ts).toLocaleString()+'</div>';
+      box.appendChild(d);
+    });
+  }
+
+  let callTimer=null, callCountdown=26;
+  function openCall(){
+    $('callName').textContent=state.taName||'默认';
+    $('callAvatar').textContent=(state.taName||'TA').slice(0,1);
+    $('callModal').classList.add('show');
+    let sec=0;callCountdown=26;
+    $('callTimer').textContent='00:00';
+    $('callCount').textContent=callCountdown+' 秒后未接听';
+    clearInterval(callTimer);
+    callTimer=setInterval(()=>{
+      sec++;
+      $('callTimer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+      callCountdown--;
+      $('callCount').textContent=callCountdown+' 秒后未接听';
+      if(callCountdown<=0){closeCall('未接听');}
+    },1000);
+  }
+
+  function closeCall(msg){
+    clearInterval(callTimer);
+    $('callModal').classList.remove('show');
+    if(msg) addMsg('tip',(state.taName||'默认')+' '+msg);
+  }
+
+  $('chatSend').onclick=sendChat;
+  $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat();}});
+  $('chatBack').onclick=()=>showPage('home');
+  $('chatSettingsBtn').onclick=()=>showPage('settings');
+  $('settingsBack').onclick=()=>showPage('home');
+  $('momentsBack').onclick=()=>showPage('home');
+  $('mailBack').onclick=()=>showPage('home');
+  $('emojiBtn').onclick=()=>{$('chatInput').value+=' 😊';};
+  $('faceBtn').onclick=()=>{$('chatInput').value+=' (｡･ω･｡)';};
+  $('imgBtn').onclick=()=>alert('图片功能未启用');
+
+  $('checkInBtn').onclick=()=>{
+    const today=new Date().toDateString();
+    if(state.lastCheck!==today){state.fishDays=(state.fishDays||0)+1;state.lastCheck=today;save();renderHome();alert('打卡成功，已摸鱼 '+state.fishDays+' 天');}
+    else alert('今天已经打过卡啦');
+  };
+
+  document.querySelectorAll('[data-go]').forEach(el=>{
+    el.onclick=()=>showPage(el.dataset.go);
+  });
+
+  document.querySelectorAll('.tabs button').forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');
+      $('tab-'+btn.dataset.tab).style.display='block';
+    };
+  });
+
+  document.querySelectorAll('.step-btn').forEach(btn=>{
+    btn.onclick=()=>{
+      const el=$(btn.dataset.step);if(!el)return;
+      el.value=Math.max(0,(+el.value||0)+(+btn.dataset.d));
+    };
+  });
+
+  $('setTaName').oninput=e=>{state.taName=e.target.value.trim()||'默认';save();renderHome();};
+  $('setMeName').oninput=e=>{state.meName=e.target.value.trim()||'我';save();renderHome();};
+  $('setMeColor').oninput=e=>{state.meColor=e.target.value;save();applyTheme();};
+  $('setTaColor').oninput=e=>{state.taColor=e.target.value;save();applyTheme();};
+  $('saveCardsBtn').onclick=()=>{state.cards=$('cardsInput').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!state.cards.length)state.cards=defaults.cards.slice();save();alert('已保存 '+state.cards.length+' 张字卡');};
+  $('saveCss').onclick=()=>{state.customCss=$('customCss').value;save();applyTheme();alert('CSS 已保存');};
+  $('bgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state.chatBg=r.result;save();applyTheme();alert('背景已更新');};r.readAsDataURL(f);};
+  $('clearBg').onclick=()=>{state.chatBg='';save();applyTheme();};
+  $('postMoment').onclick=()=>{const t=$('momentInput').value.trim();if(!t)return;state.moments=state.moments||[];state.moments.push({text:t,ts:Date.now()});$('momentInput').value='';save();renderMoments();};
+  $('sendMail').onclick=()=>{const t=$('mailInput').value.trim();if(!t)return;state.mails=state.mails||[];state.mails.push({text:t,ts:Date.now()});$('mailInput').value='';save();renderMails();setTimeout(()=>{addMsg('tip','你收到了一封信');},600);};
+  $('testCallBtn').onclick=openCall;
+  $('callReject').onclick=()=>closeCall('来电·已拒绝');
+  $('callAccept').onclick=()=>{clearInterval(callTimer);$('callStatus').textContent='通话中...';$('callCount').textContent='';};
+  $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mj_phone_backup.json';a.click();};
+  $('importBtn').onclick=()=>$('fileInput').click();
+  $('fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);state=Object.assign(JSON.parse(JSON.stringify(defaults)),d);save();renderHome();renderChat();fillSettings();renderMoments();renderMails();applyTheme();alert('导入成功');}catch(err){alert('导入失败');}};r.readAsText(f);};
+  $('clearChatBtn').onclick=()=>{if(confirm('清空聊天记录？')){state.messages=[];save();renderChat();}};
+
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{document.getElementById('app').style.height=window.visualViewport.height+'px';});}
+
+  renderHome();
+  applyTheme();
+  showPage('home');
+})();
+</script>
+</body>
+</html>
